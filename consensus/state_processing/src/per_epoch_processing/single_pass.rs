@@ -18,7 +18,7 @@ use typenum::Unsigned;
 use types::{
     ActivationQueue, BeaconState, BeaconStateError, BuilderPendingPayment, ChainSpec, Checkpoint,
     CommitteeCache, DepositData, Epoch, EthSpec, ExitCache, ForkName, ParticipationFlags,
-    PendingDeposit, ProgressiveBalancesCache, RelativeEpoch, Validator,
+    PendingDeposit, ProgressiveBalancesCache, RelativeEpoch, ValidatorBase,
     consts::altair::{
         NUM_FLAG_INDICES, PARTICIPATION_FLAG_WEIGHTS, TIMELY_HEAD_FLAG_INDEX,
         TIMELY_TARGET_FLAG_INDEX, WEIGHT_DENOMINATOR,
@@ -806,7 +806,7 @@ impl RewardsAndPenaltiesContext {
 
 #[allow(clippy::too_many_arguments)]
 fn process_single_registry_update(
-    validator: &mut Cow<Validator>,
+    validator: &mut Cow<ValidatorBase>,
     validator_info: &ValidatorInfo,
     exit_cache: &mut ExitCache,
     activation_queues: Option<(&BTreeSet<usize>, &mut ActivationQueue)>,
@@ -840,7 +840,7 @@ fn process_single_registry_update(
 }
 
 fn process_single_registry_update_pre_electra(
-    validator: &mut Cow<Validator>,
+    validator: &mut Cow<ValidatorBase>,
     validator_info: &ValidatorInfo,
     exit_cache: &mut ExitCache,
     activation_queue: &BTreeSet<usize>,
@@ -876,7 +876,7 @@ fn process_single_registry_update_pre_electra(
 }
 
 fn process_single_registry_update_post_electra(
-    validator: &mut Cow<Validator>,
+    validator: &mut Cow<ValidatorBase>,
     exit_cache: &mut ExitCache,
     state_ctxt: &StateContext,
     earliest_exit_epoch: &mut Epoch,
@@ -913,7 +913,7 @@ fn process_single_registry_update_post_electra(
 }
 
 fn initiate_validator_exit(
-    validator: &mut Cow<Validator>,
+    validator: &mut Cow<ValidatorBase>,
     exit_cache: &mut ExitCache,
     state_ctxt: &StateContext,
     earliest_exit_epoch: Option<&mut Epoch>,
@@ -957,7 +957,7 @@ fn initiate_validator_exit(
 }
 
 fn compute_exit_epoch_and_update_churn(
-    validator: &mut Cow<Validator>,
+    validator: &mut Cow<ValidatorBase>,
     state_ctxt: &StateContext,
     earliest_exit_epoch_state: &mut Epoch,
     exit_balance_to_consume_state: &mut u64,
@@ -1060,7 +1060,7 @@ impl SlashingsContext {
 
 fn process_single_slashing(
     balance: &mut Cow<u64>,
-    validator: &Validator,
+    validator: &ValidatorBase,
     slashings_ctxt: &SlashingsContext,
     state_ctxt: &StateContext,
     spec: &ChainSpec,
@@ -1359,7 +1359,7 @@ impl EffectiveBalancesContext {
 /// `PreEpochCache` we must register _some_ effective balance for them immediately.
 fn process_single_dummy_effective_balance_update(
     validator_index: usize,
-    validator: &Cow<Validator>,
+    validator: &Cow<ValidatorBase>,
     next_epoch_cache: &mut PreEpochCache,
     state_ctxt: &StateContext,
 ) -> Result<(), Error> {
@@ -1380,7 +1380,7 @@ fn process_single_dummy_effective_balance_update(
 fn process_single_effective_balance_update(
     validator_index: usize,
     balance: u64,
-    validator: &mut Cow<Validator>,
+    validator: &mut Cow<ValidatorBase>,
     validator_current_epoch_participation: ParticipationFlags,
     next_epoch_cache: &mut PreEpochCache,
     progressive_balances: &mut ProgressiveBalancesCache,
